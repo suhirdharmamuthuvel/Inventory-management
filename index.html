@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: #1f2933;
+            padding: 20px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: none;
+            background: #3b82f6;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+
+        .sidebar button:hover {
+            background: #2563eb;
+        }
+
+        .main {
+            flex: 1;
+            padding: 30px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group input {
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: #fff;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        th {
+            background: #e5e7eb;
+        }
+
+        #totalValue {
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <button onclick="addProduct()">Add</button>
+            <button onclick="updateProduct()">Update</button>
+            <button onclick="deleteProduct()">Delete</button>
+            <button onclick="searchProduct()">Search</button>
+            <button onclick="viewAll()">View</button>
+            <button onclick="calculateTotal()">Total</button>
+        </div>
+        <div class="main">
+            <center>
+                <h2>Inventory Management System</h2>
+            </center>
+
+            <div class="form-group">
+                <input type="text" id="pid" placeholder="Product ID">
+                <input type="text" id="pname" placeholder="Product Name">
+                <input type="number" id="qty" placeholder="Quantity">
+                <input type="number" id="price" placeholder="Price">
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+
+            <div id="totalValue"></div>
+        </div>
+    </div>
+
+    <script>
+        let products = [];
+
+        function getInputs() {
+            return {
+                id: document.getElementById("pid").value,
+                name: document.getElementById("pname").value,
+                qty: Number(document.getElementById("qty").value),
+                price: Number(document.getElementById("price").value)
+            };
+        }
+
+        function clearInputs() {
+            pid.value = pname.value = qty.value = price.value = "";
+        }
+
+        function renderTable(list = products) {
+            let body = document.getElementById("tableBody");
+            body.innerHTML = "";
+
+            list.forEach(p => {
+                let row = `
+            <tr>
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.qty}</td>
+                <td>${p.price}</td>
+                <td>${p.qty * p.price}</td>
+            </tr>
+        `;
+                body.innerHTML += row;
+            });
+        }
+        function addProduct() {
+            let p = getInputs();
+            if (!p.id || !p.name) return alert("Fill all fields");
+
+            let exists = products.some(prod => prod.id === p.id);
+            if (exists) return alert("Product ID already exists");
+
+            products.push(p);
+            renderTable();
+            clearInputs();
+        }
+
+        function updateProduct() {
+            let p = getInputs();
+            let index = products.findIndex(prod => prod.id === p.id);
+
+            if (index === -1) return alert("Product not found");
+
+            products[index] = p;
+            renderTable();
+            clearInputs();
+        }
+
+        function deleteProduct() {
+            let id = pid.value;
+            products = products.filter(p => p.id !== id);
+            renderTable();
+            clearInputs();
+        }
+
+        function searchProduct() {
+            let id = pid.value;
+            let result = products.filter(p => p.id === id);
+            renderTable(result);
+        }
+
+        function viewAll() {
+            renderTable();
+        }
+
+        function calculateTotal() {
+            let total = products.reduce((sum, p) => sum + (p.qty * p.price), 0);
+            document.getElementById("totalValue").innerText =
+                "Total Inventory Value:₹" + total;
+        }
+    </script>
+
+</body>
+
+</html>
